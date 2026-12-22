@@ -29,7 +29,7 @@ Open http://127.0.0.1:8545 and add the RPC URL shown there to your wallet as a c
 
 ## What goes through the mixnet
 
-Everything. The endpoint opens no internet connection at all. Each tunnel runs in its own process, where a guard sits below `fetch`, `http`, `tls` and `WebSocket` and allows only the Nym directory and Nym entry nodes. If a tunnel fails, the request fails. There is no direct fallback.
+Everything. The endpoint opens no internet connection at all. Each tunnel runs in its own process, where a guard sits below `fetch`, `http`, `tls` and `WebSocket` and allows only the Nym directory and port 9001, which Nym entry nodes use. If a tunnel fails, the request fails. There is no direct fallback.
 
 A failed read is tried once more. A failed send is never repeated. A tunnel that stops answering is replaced, together with its RPC provider.
 
