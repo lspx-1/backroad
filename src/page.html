@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backroad</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;color:#1b2430;background:#f5f6f8;margin:0}main{max-width:1000px;margin:0 auto;padding:32px 20px 60px}h1{font-size:28px;margin:0}h2{font-size:18px;margin:32px 0 10px}p{margin:4px 0 0;color:#566272}
+.box{background:#fff;border:1px solid #dde2e8;border-radius:8px;overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px;border-bottom:1px solid #edf0f3;white-space:nowrap}tr:last-child td{border:0}th{font-size:13px;color:#566272;font-weight:600}
+code{font:13px ui-monospace,Consolas,monospace}button{font:inherit;font-weight:600;padding:8px 16px;border:0;border-radius:6px;background:#1f4fbf;color:#fff;cursor:pointer}button:disabled{opacity:.6}.bad{color:#b3261e}.ok{color:#19703c}#msg{margin:10px 0 0}
+</style><main><h1>Backroad</h1><p>Your wallet's requests to BNB Chain go through the Nym mixnet, with a separate tunnel for each account.</p>
+<h2>Add to your wallet</h2><div class="box"><table><thead><tr><th>Network<th>RPC URL<th>Chain ID<th>Symbol</thead><tbody id="nets"></tbody></table></div>
+<h2>Lanes</h2><div class="box"><table><thead><tr><th>Account<th>Network<th>State<th>Entry node<th>Exit address<th>RPC provider<th>Requests</thead><tbody id="lanes"></tbody></table></div>
+<p id="msg"></p><p><button id="check">Check exit addresses</button></p>
+<h2>Recent requests</h2><div class="box"><table><thead><tr><th>Time<th>Method<th>Lane<th>Duration<th>Result</thead><tbody id="log"></tbody></table></div></main>
+<script>
+const $=i=>document.getElementById(i),short=a=>a.startsWith('0x')?a.slice(0,8)+'…'+a.slice(-6):a;
+const rows=(el,list,none)=>{el.replaceChildren(...(list.length?list:[[none]]).map(r=>{const tr=document.createElement('tr');for(const c of r){const td=document.createElement('td');if(Array.isArray(c)){td.textContent=c[0];td.className=c[1]}else td.textContent=c??'–';tr.append(td)}return tr}))};
+rows($('nets'),[['BNB Smart Chain',location.origin+'/bsc','56','BNB'],['opBNB',location.origin+'/opbnb','204','BNB'],['BNB Smart Chain Testnet',location.origin+'/bsc-testnet','97','tBNB']]);
+async function draw(){try{const s=await(await fetch('/status')).json();
+rows($('lanes'),s.lanes.map(l=>[short(l.name),l.chain,l.state==='ready'?['ready','ok']:l.state,l.entry,l.exit??'not checked',l.provider,l.requests]),'No lanes yet');
+rows($('log'),s.log.map(e=>[new Date(e.at).toLocaleTimeString(),e.method,short(e.lane),e.ms==null?'running':e.ms+' ms',e.links?['names '+e.links+' accounts','bad']:e.ok===false?['failed','bad']:e.ok?['ok','ok']:'']),'No requests yet')}catch{$('msg').textContent='Backroad is not running.';$('msg').className='bad'}}
+$('check').onclick=async()=>{const b=$('check'),m=$('msg');b.disabled=true;m.className='';m.textContent='Asking api.ipify.org through every lane…';try{const r=await(await fetch('/check',{method:'POST'})).json();if(r.error)throw Error(r.error);const leak=r.some(x=>x.leak==='LEAK');m.className=leak?'bad':'ok';m.textContent=leak?'A direct connection got through. Stop using Backroad and report this.':'Done. Every attempt to go around the mixnet was blocked.'}catch(e){m.className='bad';m.textContent='The check failed: '+e.message}b.disabled=false;draw()};
+draw();setInterval(draw,1500);
+</script></html>

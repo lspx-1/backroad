@@ -1,0 +1,18 @@
+// One Nym tunnel in its own process. Own process means own Nym identity, own entry node, own exit.
+import { guard, nymOnly } from './guard.mjs';
+const send = m => process.connected && process.send(m);
+guard(nymOnly, s => send({ socket: s }));
+for (const k of ['log', 'info', 'debug', 'warn', 'error']) console[k] = () => {}; // the library is chatty
+process.on('disconnect', () => process.exit(0));
+
+const { setupMixTunnel, mixFetch, getTunnelState } = await import('@nymproject/mix-fetch');
+process.on('message', async ({ id, url, body, direct }) => {
+  try {
+    // `direct` is the leak test: it tries to go around the tunnel and must fail.
+    const r = await (direct ? fetch : mixFetch)(url, { signal: AbortSignal.timeout(45_000), ...(body && { method: 'POST', headers: { 'content-type': 'application/json' }, body }) });
+    send({ id, status: r.status, text: await r.text() });
+  } catch (e) { send({ id, error: String(e.cause?.message ?? e.message ?? e) }); }
+});
+try { await setupMixTunnel({ connectTimeoutMs: 30_000 }); send({ ready: true }); }
+catch (e) { send({ failed: String(e.message ?? e) }); setTimeout(() => process.exit(1), 50); }
+setInterval(async () => { const s = await getTunnelState().catch(() => ({ state: 'failed' })); if (['failed', 'shutdown'].includes(s.state)) process.exit(1); }, 5000);

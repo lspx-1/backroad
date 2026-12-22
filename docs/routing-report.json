@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-22T05:25:53.351Z",
+  "node": "v22.22.1",
+  "provider": {
+    "direct": "https://bsc-dataseed.bnbchain.org",
+    "lanes": [
+      {
+        "lane": "shared",
+        "provider": "bsc-dataseed.bnbchain.org",
+        "connectMs": 3845
+      },
+      {
+        "lane": "account A",
+        "provider": "bsc-rpc.publicnode.com",
+        "connectMs": 5632
+      },
+      {
+        "lane": "account B",
+        "provider": "bsc-dataseed1.defibit.io",
+        "connectMs": 4825
+      }
+    ]
+  },
+  "ip": {
+    "direct": "152.x.x.x",
+    "lanes": [
+      {
+        "lane": "shared",
+        "entry": "se1.oceanus-nym-vpn-exit.ch",
+        "exit": "89.36.161.171",
+        "differsFromDirect": true,
+        "bypass": "backroad blocked a direct connection to api.ipify.org:443"
+      },
+      {
+        "lane": "account A",
+        "entry": "ng1.oceanus-nym-vpn-exit.ch",
+        "exit": "85.17.179.167",
+        "differsFromDirect": true,
+        "bypass": "backroad blocked a direct connection to api.ipify.org:443"
+      },
+      {
+        "lane": "account B",
+        "entry": "nym-exit.node9.supermeia.com",
+        "exit": "23.137.255.202",
+        "differsFromDirect": true,
+        "bypass": "backroad blocked a direct connection to api.ipify.org:443"
+      }
+    ]
+  },
+  "sockets": {
+    "gate": 0,
+    "tunnels": {
+      "validator.nymtech.net:443 allowed": 9,
+      "Nym entry node:9001 allowed": 6,
+      "api.ipify.org:443 blocked": 3
+    }
+  },
+  "latency": [
+    {
+      "flow": "Account overview",
+      "requests": 3,
+      "rounds": 8,
+      "directMedianMs": 67,
+      "mixnetMedianMs": 910,
+      "mixnetMaxMs": 1880,
+      "failed": 0
+    },
+    {
+      "flow": "Prepare a transfer",
+      "requests": 3,
+      "rounds": 8,
+      "directMedianMs": 67,
+      "mixnetMedianMs": 1177,
+      "mixnetMaxMs": 5788,
+      "failed": 0
+    },
+    {
+      "flow": "Read a token contract",
+      "requests": 3,
+      "rounds": 8,
+      "directMedianMs": 67,
+      "mixnetMedianMs": 1640,
+      "mixnetMaxMs": 1935,
+      "failed": 0
+    }
+  ]
+}
