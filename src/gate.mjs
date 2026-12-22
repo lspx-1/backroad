@@ -8,6 +8,9 @@ export const CHAINS = {
   'bsc-testnet': { id: 97, name: 'BNB Smart Chain Testnet', rpc: ['https://data-seed-prebsc-1-s1.bnbchain.org:8545', 'https://bsc-testnet-rpc.publicnode.com'], explorer: 'https://testnet.bscscan.com' },
 };
 
+// The only files the overview page may load.
+const UI = { '/icon.svg': 'image/svg+xml', ...Object.fromEntries(['public-sans-400', 'public-sans-600', 'public-sans-700', 'plex-mono-400'].map(f => [`/${f}.woff2`, 'font/woff2'])) };
+
 export class Gate {
   lanes = new Map(); routers = new Map(); log = []; sockets = []; shared = new Map();
   constructor({ maxLanes = 6, strict = false, spares = 0, lane = (...a) => new Lane(...a) } = {}) { Object.assign(this, { maxLanes, strict, wantSpares: spares, spares: [], makeLane: lane }); }
@@ -69,6 +72,7 @@ export class Gate {
       const u = new URL(req.url, 'http://x'), chain = u.pathname.slice(1) || 'bsc', json = (o, code = 200) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
       // Only names of this machine, so that a website cannot reach the endpoint by DNS rebinding.
       if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')) { res.writeHead(403); return res.end(); }
+      if (req.method === 'GET' && UI[u.pathname]) { res.writeHead(200, { 'content-type': UI[u.pathname] }); return res.end(fs.readFileSync(new URL('./ui' + u.pathname, import.meta.url))); }
       if (req.method === 'GET' && u.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(page); }
       if (req.method === 'GET' && u.pathname === '/status') return json(this.status());
       // Wallet extensions send an extension origin. Websites must go through the wallet.
