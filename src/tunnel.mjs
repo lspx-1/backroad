@@ -6,10 +6,10 @@ for (const k of ['log', 'info', 'debug', 'warn', 'error']) console[k] = () => {}
 process.on('disconnect', () => process.exit(0));
 
 const { setupMixTunnel, mixFetch, getTunnelState } = await import('@nymproject/mix-fetch');
-process.on('message', async ({ id, url, body, direct }) => {
+process.on('message', async ({ id, url, body, direct, ms = 45_000 }) => {
   try {
     // `direct` is the leak test: it tries to go around the tunnel and must fail.
-    const r = await (direct ? fetch : mixFetch)(url, { signal: AbortSignal.timeout(45_000), ...(body && { method: 'POST', headers: { 'content-type': 'application/json' }, body }) });
+    const r = await (direct ? fetch : mixFetch)(url, { signal: AbortSignal.timeout(ms), ...(body && { method: 'POST', headers: { 'content-type': 'application/json' }, body }) });
     send({ id, status: r.status, text: await r.text() });
   } catch (e) { send({ id, error: String(e.cause?.message ?? e.message ?? e) }); }
 });

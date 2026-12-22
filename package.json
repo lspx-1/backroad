@@ -4,7 +4,7 @@
   "description": "A local RPC endpoint that takes any BNB Chain wallet through the Nym mixnet, one tunnel per account.",
   "type": "module",
   "bin": { "backroad": "src/cli.mjs" },
-  "scripts": { "start": "node src/cli.mjs", "report": "node src/cli.mjs report", "test": "node --test" },
+  "scripts": { "start": "node src/cli.mjs", "report": "node src/cli.mjs report", "test": "node --test test/route.test.mjs" },
   "engines": { "node": ">=22" },
   "dependencies": { "@nymproject/mix-fetch": "3.1.2", "ethers": "^6.13.4" },
   "license": "MIT"

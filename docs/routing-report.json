@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22T05:25:53.351Z",
+  "date": "2026-12-22T05:41:23.844Z",
   "node": "v22.22.1",
   "provider": {
     "direct": "https://bsc-dataseed.bnbchain.org",
@@ -7,17 +7,17 @@
       {
         "lane": "shared",
         "provider": "bsc-dataseed.bnbchain.org",
-        "connectMs": 3845
+        "connectMs": 4876
       },
       {
         "lane": "account A",
         "provider": "bsc-rpc.publicnode.com",
-        "connectMs": 5632
+        "connectMs": 3681
       },
       {
         "lane": "account B",
         "provider": "bsc-dataseed1.defibit.io",
-        "connectMs": 4825
+        "connectMs": 4294
       }
     ]
   },
@@ -26,22 +26,22 @@
     "lanes": [
       {
         "lane": "shared",
-        "entry": "se1.oceanus-nym-vpn-exit.ch",
-        "exit": "89.36.161.171",
+        "entry": "nym-exit.node11.supermeia.com",
+        "exit": "138.226.252.60",
         "differsFromDirect": true,
         "bypass": "backroad blocked a direct connection to api.ipify.org:443"
       },
       {
         "lane": "account A",
-        "entry": "ng1.oceanus-nym-vpn-exit.ch",
-        "exit": "85.17.179.167",
+        "entry": "mainnet-gateway2.nymte.ch",
+        "exit": "57.129.203.159",
         "differsFromDirect": true,
         "bypass": "backroad blocked a direct connection to api.ipify.org:443"
       },
       {
         "lane": "account B",
-        "entry": "nym-exit.node9.supermeia.com",
-        "exit": "23.137.255.202",
+        "entry": "norway3.nymgateway.com",
+        "exit": "57.131.34.216",
         "differsFromDirect": true,
         "bypass": "backroad blocked a direct connection to api.ipify.org:443"
       }
@@ -60,27 +60,27 @@
       "flow": "Account overview",
       "requests": 3,
       "rounds": 8,
-      "directMedianMs": 67,
-      "mixnetMedianMs": 910,
-      "mixnetMaxMs": 1880,
+      "directMedianMs": 69,
+      "mixnetMedianMs": 723,
+      "mixnetMaxMs": 831,
       "failed": 0
     },
     {
       "flow": "Prepare a transfer",
       "requests": 3,
       "rounds": 8,
-      "directMedianMs": 67,
-      "mixnetMedianMs": 1177,
-      "mixnetMaxMs": 5788,
+      "directMedianMs": 66,
+      "mixnetMedianMs": 713,
+      "mixnetMaxMs": 5588,
       "failed": 0
     },
     {
       "flow": "Read a token contract",
       "requests": 3,
       "rounds": 8,
-      "directMedianMs": 67,
-      "mixnetMedianMs": 1640,
-      "mixnetMaxMs": 1935,
+      "directMedianMs": 66,
+      "mixnetMedianMs": 843,
+      "mixnetMaxMs": 1257,
       "failed": 0
     }
   ]

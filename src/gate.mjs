@@ -10,15 +10,29 @@ export const CHAINS = {
 
 export class Gate {
   lanes = new Map(); routers = new Map(); log = []; sockets = []; shared = new Map();
-  constructor({ maxLanes = 6, strict = false, lane = (...a) => new Lane(...a) } = {}) { Object.assign(this, { maxLanes, strict, makeLane: lane }); }
+  constructor({ maxLanes = 6, strict = false, spares = 0, lane = (...a) => new Lane(...a) } = {}) { Object.assign(this, { maxLanes, strict, wantSpares: spares, spares: [], makeLane: lane }); }
   router(chain) { if (!this.routers.has(chain)) this.routers.set(chain, new Router()); return this.routers.get(chain); }
+  open(chain, name) {
+    // The provider with the fewest lanes, so that accounts spread out.
+    const pick = not => { const list = CHAINS[chain].rpc.filter(u => u !== not), busy = list.map(u => [...this.lanes.values(), ...this.spares].filter(x => x.provider === u).length); return list[busy.indexOf(Math.min(...busy))]; };
+    const l = this.makeLane(name, pick(), (lane, s) => this.sockets.push({ at: Date.now(), lane: lane.name, ...s }), pick);
+    l.chain = chain; return l;
+  }
+  /// Keeps unused tunnels ready. The first request of a tunnel takes 4 to 15 seconds, later ones about half a second,
+  /// so a spare asks one harmless question ahead of time.
+  warm(chain) {
+    this.spares = this.spares.filter(l => l.chain === chain || (l.close(), false));
+    while (this.spares.length < this.wantSpares) { const l = this.open(chain, 'spare'); this.spares.push(l); this.heat(l); }
+  }
+  async heat(l) { for (let i = 0; i < 5 && !l.closed; i++) try { await l.rpc('eth_gasPrice', []); l.warm = true; return; } catch { /* the lane has already asked for a new tunnel */ } }
   lane(chain, account) {
     const key = `${chain}:${account ?? 'shared'}`; let l = this.lanes.get(key);
     if (!l) {
       if (this.lanes.size >= this.maxLanes) { const old = [...this.lanes].filter(([, x]) => !x.calls?.size && !x.queue?.length).sort((a, b) => a[1].used - b[1].used)[0]; if (!old) throw Error('all lanes are busy'); old[1].close(); this.lanes.delete(old[0]); }
-      const { rpc } = CHAINS[chain], busy = rpc.map(u => [...this.lanes.values()].filter(x => x.provider === u).length);
-      l = this.makeLane(account ?? 'shared', rpc[busy.indexOf(Math.min(...busy))], (lane, s) => this.sockets.push({ at: Date.now(), lane: lane.name, ...s }));
-      l.chain = chain; this.lanes.set(key, l);
+      const list = this.spares.filter(x => x.chain === chain); l = list.find(x => x.warm) ?? list[0];
+      if (l) { this.spares.splice(this.spares.indexOf(l), 1); l.name = account ?? 'shared'; l.used = Date.now(); }
+      else l = this.open(chain, account ?? 'shared');
+      this.lanes.set(key, l); this.warm(chain);
     }
     return l;
   }
@@ -71,10 +85,11 @@ export class Gate {
   async check() {
     if (!this.lanes.size) this.lane('bsc', null);
     return Promise.all([...this.lanes.values()].map(async l => {
-      const exit = JSON.parse((await l.fetch('https://api.ipify.org?format=json')).text).ip; l.exit = exit;
+      const ask = async () => JSON.parse((await l.fetch('https://api.ipify.org?format=json')).text).ip;
+      const exit = l.exit = await ask().catch(ask); // a lane may be changing its tunnel right now
       const leak = await l.fetch('https://api.ipify.org?format=json', undefined, true).then(() => 'LEAK', e => e.message);
       return { lane: l.name, chain: l.chain, entry: l.entry, exit, leak };
     }));
   }
-  close() { for (const l of this.lanes.values()) l.close(); }
+  close() { for (const l of this.spares) l.close(); for (const l of this.lanes.values()) l.close(); }
 }
