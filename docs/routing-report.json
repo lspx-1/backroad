@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22T05:41:23.844Z",
+  "date": "2026-12-22T20:21:16.371Z",
   "node": "v22.22.1",
   "provider": {
     "direct": "https://bsc-dataseed.bnbchain.org",
@@ -7,17 +7,26 @@
       {
         "lane": "shared",
         "provider": "bsc-dataseed.bnbchain.org",
-        "connectMs": 4876
+        "connectMs": 3873
       },
       {
         "lane": "account A",
         "provider": "bsc-rpc.publicnode.com",
-        "connectMs": 3681
+        "connectMs": 3942
       },
       {
         "lane": "account B",
         "provider": "bsc-dataseed1.defibit.io",
-        "connectMs": 4294
+        "connectMs": 3472
+      },
+      {
+        "lane": "account A",
+        "provider": "opbnb-mainnet-rpc.bnbchain.org",
+        "connectMs": 6024
+      },
+      {
+        "provider": "bsc-dataseed1.ninicoin.io",
+        "connectMs": 6062
       }
     ]
   },
@@ -26,33 +35,78 @@
     "lanes": [
       {
         "lane": "shared",
-        "entry": "nym-exit.node11.supermeia.com",
-        "exit": "138.226.252.60",
+        "entry": "mainnet-gateway1.nymte.ch",
+        "exit": "152.53.0.11",
         "differsFromDirect": true,
-        "bypass": "backroad blocked a direct connection to api.ipify.org:443"
+        "bypass": "all 8 blocked",
+        "ways": {
+          "fetch": "blocked",
+          "http": "blocked",
+          "tls": "blocked",
+          "WebSocket": "blocked",
+          "RPC provider": "blocked",
+          "system DNS": "blocked",
+          "direct DNS": "blocked",
+          "UDP (STUN)": "blocked"
+        }
       },
       {
         "lane": "account A",
-        "entry": "mainnet-gateway2.nymte.ch",
-        "exit": "57.129.203.159",
+        "entry": "exits-nl-04.aurorasky.org",
+        "exit": "85.17.180.65",
         "differsFromDirect": true,
-        "bypass": "backroad blocked a direct connection to api.ipify.org:443"
+        "bypass": "all 8 blocked",
+        "ways": {
+          "fetch": "blocked",
+          "http": "blocked",
+          "tls": "blocked",
+          "WebSocket": "blocked",
+          "RPC provider": "blocked",
+          "system DNS": "blocked",
+          "direct DNS": "blocked",
+          "UDP (STUN)": "blocked"
+        }
       },
       {
         "lane": "account B",
-        "entry": "norway3.nymgateway.com",
-        "exit": "57.131.34.216",
+        "entry": "gw-hu-02.nym.aethergate.org",
+        "exit": "217.28.130.220",
         "differsFromDirect": true,
-        "bypass": "backroad blocked a direct connection to api.ipify.org:443"
+        "bypass": "all 8 blocked",
+        "ways": {
+          "fetch": "blocked",
+          "http": "blocked",
+          "tls": "blocked",
+          "WebSocket": "blocked",
+          "RPC provider": "blocked",
+          "system DNS": "blocked",
+          "direct DNS": "blocked",
+          "UDP (STUN)": "blocked"
+        }
       }
     ]
   },
+  "control": {
+    "fetch": "open",
+    "http": "open",
+    "tls": "open",
+    "WebSocket": "open",
+    "RPC provider": "open",
+    "system DNS": "open",
+    "direct DNS": "failed: queryA ECONNREFUSED example.com",
+    "UDP (STUN)": "open"
+  },
+  "sent": [
+    "0x3b59c916e07b697aa18afd037115091a929017ee633e3ce1dc24707fabf0f570",
+    "0xc17a8c9eacd37627c30ba579501c80d94c8f557d00e4fc80588e32ba137211b3",
+    "0xfaf77c272768887d44384cf10dad2e329b3a46c3cc00a2d9cb1f199abb17c17d"
+  ],
   "sockets": {
     "gate": 0,
     "tunnels": {
-      "validator.nymtech.net:443 allowed": 9,
-      "Nym entry node:9001 allowed": 6,
-      "api.ipify.org:443 blocked": 3
+      "validator.nymtech.net:443 allowed": 15,
+      "Nym entry node:9001 allowed": 10,
+      "anything else blocked": 24
     }
   },
   "latency": [
@@ -60,27 +114,45 @@
       "flow": "Account overview",
       "requests": 3,
       "rounds": 8,
-      "directMedianMs": 69,
-      "mixnetMedianMs": 723,
-      "mixnetMaxMs": 831,
+      "directMedianMs": 67,
+      "mixnetMedianMs": 680,
+      "mixnetMaxMs": 893,
       "failed": 0
     },
     {
       "flow": "Prepare a transfer",
       "requests": 3,
       "rounds": 8,
-      "directMedianMs": 66,
-      "mixnetMedianMs": 713,
-      "mixnetMaxMs": 5588,
+      "directMedianMs": 68,
+      "mixnetMedianMs": 620,
+      "mixnetMaxMs": 7276,
       "failed": 0
     },
     {
       "flow": "Read a token contract",
       "requests": 3,
       "rounds": 8,
-      "directMedianMs": 66,
-      "mixnetMedianMs": 843,
-      "mixnetMaxMs": 1257,
+      "directMedianMs": 67,
+      "mixnetMedianMs": 1296,
+      "mixnetMaxMs": 1738,
+      "failed": 0
+    },
+    {
+      "flow": "opBNB: balance and nonce",
+      "requests": 2,
+      "rounds": 8,
+      "directMedianMs": 132,
+      "mixnetMedianMs": 1109,
+      "mixnetMaxMs": 13587,
+      "failed": 0
+    },
+    {
+      "flow": "Send BNB until the receipt",
+      "requests": "about 5",
+      "rounds": 3,
+      "directMedianMs": 824,
+      "mixnetMedianMs": 2987,
+      "mixnetMaxMs": 15609,
       "failed": 0
     }
   ]

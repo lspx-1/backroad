@@ -49,6 +49,11 @@ test('the guard stops fetch, http, tls and WebSocket, and lets loopback pass', a
   const out = await new Promise((ok, no) => execFile(process.execPath, ['--input-type=module', '-e', code], { cwd: new URL('..', import.meta.url) }, (e, o) => e ? no(e) : ok(o.trim())));
   assert.equal(out, 'EBLOCKED,EBLOCKED,EBLOCKED,EBLOCKED,EBLOCKED,open');
 });
+test('no way around the tunnel is open: names, UDP and every kind of connection', async () => {
+  const code = `import { guard, nymOnly } from './src/guard.mjs'; import { tryAll } from './src/leaks.mjs'; guard(nymOnly); console.log(JSON.stringify(await tryAll())); process.exit()`;
+  const out = JSON.parse(await new Promise((ok, no) => execFile(process.execPath, ['--input-type=module', '-e', code], { cwd: new URL('..', import.meta.url) }, (e, o) => e ? no(e) : ok(o))));
+  assert.equal(Object.keys(out).length, 8); for (const [k, v] of Object.entries(out)) assert.equal(v, 'blocked', k);
+});
 test('websites and foreign host names are turned away', async () => {
   const g = new Gate({ lane: fake([]) }), s = await g.listen(0), u = `http://127.0.0.1:${s.address().port}`, post = (path, origin) => fetch(u + path, { method: 'POST', headers: { origin }, body: '{"id":1,"method":"eth_chainId"}' }).then(r => r.status);
   assert.deepEqual([await post('/bsc', 'https://evil.example'), await post('/check', 'https://evil.example'), await post('/bsc', 'null'), await post('/bsc', 'chrome-extension://abc')], [403, 403, 403, 200]);

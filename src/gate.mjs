@@ -91,8 +91,8 @@ export class Gate {
     return Promise.all([...this.lanes.values()].map(async l => {
       const ask = async () => JSON.parse((await l.fetch('https://api.ipify.org?format=json')).text).ip;
       const exit = l.exit = await ask().catch(ask); // a lane may be changing its tunnel right now
-      const leak = await l.fetch('https://api.ipify.org?format=json', undefined, true).then(() => 'LEAK', e => e.message);
-      return { lane: l.name, chain: l.chain, entry: l.entry, exit, leak };
+      const ways = await l.fetch('', undefined, true).then(r => JSON.parse(r.text)), n = Object.keys(ways).length, bad = Object.entries(ways).filter(([, v]) => v !== 'blocked');
+      return { lane: l.name, chain: l.chain, entry: l.entry, exit, ways, leak: bad.length ? 'LEAK: ' + bad.map(([k, v]) => `${k} ${v}`).join(', ') : `all ${n} blocked` };
     }));
   }
   close() { for (const l of this.spares) l.close(); for (const l of this.lanes.values()) l.close(); }
